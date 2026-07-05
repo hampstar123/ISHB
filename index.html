@@ -609,14 +609,10 @@ function adopt(st){
 /* ============================================================
    GOOGLE SHEET SYNC
    ============================================================ */
-/* Baked-in Google Sheet endpoint — the app syncs here out of the box.
-   The gear panel can still override or disconnect it. */
-const GS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwq-gbC2FYeNNtUTbsV8GbHWBUzFDFxpF9-6T_31PO42QvDBoYhEraflCUNkfWEDSxC3Q/exec';
-let gsUrl = GS_DEFAULT;
-try{
-  const stored = localStorage.getItem(KEY_GSURL);
-  if(stored !== null) gsUrl = stored; // '' means the user explicitly disconnected
-}catch(e){}
+/* Sheet endpoint is entered once via the gear panel and stored on THIS
+   device only (never in the public code). Empty until the user sets it. */
+let gsUrl = '';
+try{ gsUrl = localStorage.getItem(KEY_GSURL) || ''; }catch(e){}
 let pushTimer = null;
 
 function setSyncDot(state){
@@ -973,7 +969,7 @@ function wireSync(){
     catch(e){ ta.select(); document.execCommand('copy'); toast('Code copied'); }
   });
   $('#gs-disconnect').addEventListener('click', ()=>{
-    gsUrl=''; try{ localStorage.setItem(KEY_GSURL, ''); }catch(e){}
+    gsUrl=''; try{ localStorage.removeItem(KEY_GSURL); }catch(e){}
     setSyncDot(''); refreshSyncStatus(); toast('Sheet disconnected — saving on this device only');
   });
   $('#gs-save').addEventListener('click', async ()=>{
